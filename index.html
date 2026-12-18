@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mewtopia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>
 /* Mewtopia - tarayici (web) oyun testi katmani
  *
@@ -130,6 +134,22 @@
     }
     var btn = null;
     function refresh() { if (btn) btn.style.display = inFs() ? 'none' : 'block'; }
+    /* iPhone Safari tam ekran API'sini desteklemez: tek yol "Ana Ekrana Ekle" ile uygulama gibi acmak */
+    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    var standalone = !!(navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
+    function showIosHelp() {
+      var h = document.createElement('div');
+      h.setAttribute('style', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;' +
+        'background:rgba(15,8,18,.94);color:#f4c06a;font:15px/1.5 sans-serif;text-align:center;padding:14px;box-sizing:border-box');
+      h.innerHTML = '<div style="max-width:520px"><div style="font-size:17px;margin-bottom:8px">iPhone\'da tam ekran</div>' +
+        'Safari tam ekrana izin vermiyor. Adres çubuğunu kaldırmak için:<br>' +
+        '1) Alttaki/üstteki <b>Paylaş</b> düğmesine bas<br>2) <b>Ana Ekrana Ekle</b>\'yi seç<br>3) Ana ekrandaki <b>Mewtopia</b> simgesinden aç' +
+        '<div style="opacity:.7;font-size:12px;margin-top:8px">Safari: share &rarr; Add to Home Screen &rarr; open from the icon (full screen)</div>' +
+        '<div style="margin-top:12px;padding:6px 16px;display:inline-block;border:1px solid #6b4a3a;border-radius:14px">Tamam</div></div>';
+      var close = function (e) { e.stopPropagation(); e.preventDefault(); if (h.parentNode) h.parentNode.removeChild(h); };
+      h.addEventListener('click', close); h.addEventListener('touchend', close, { passive: false });
+      document.body.appendChild(h);
+    }
     window.addEventListener('load', function () {
       if (canFs && touch) {
         btn = document.createElement('div');
@@ -140,6 +160,15 @@
         btn.addEventListener('touchend', function (e) { e.stopPropagation(); e.preventDefault(); goFs(); }, { passive: false });
         document.body.appendChild(btn);
         refresh();
+      }
+      if (ios && !canFs && !standalone) {
+        var ib = document.createElement('div');
+        ib.textContent = 'Tam ekran?';
+        ib.setAttribute('style', 'position:fixed;right:6px;bottom:6px;z-index:9;padding:4px 9px;font:12px sans-serif;' +
+          'color:#f4c06a;background:rgba(20,10,22,.72);border:1px solid #6b4a3a;border-radius:12px;opacity:.78;cursor:pointer');
+        ib.addEventListener('click', function (e) { e.stopPropagation(); showIosHelp(); });
+        ib.addEventListener('touchend', function (e) { e.stopPropagation(); e.preventDefault(); showIosHelp(); }, { passive: false });
+        document.body.appendChild(ib);
       }
       /* dikey tutulursa: yatay cevir uyarisi (oyun yataydir) */
       var ov = document.createElement('div');
