@@ -111,6 +111,55 @@
     e.stopImmediatePropagation(); e.preventDefault(); location.reload();
   }, true);
 
+
+  /* TAM EKRAN + YATAY: tarayici cubuklarini gizler, yatay kilidi dener.
+     Tarayicilar bunu yalniz bir dokunusla (kullanici hareketi) kabul eder. */
+  (function () {
+    var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    var de = document.documentElement;
+    var canFs = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+    function inFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function goFs() {
+      try {
+        var p = (de.requestFullscreen || de.webkitRequestFullscreen).call(de, { navigationUI: 'hide' });
+        if (p && p.then) p.then(lock, function () {}); else lock();
+      } catch (e) {}
+    }
+    function lock() {
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
+    }
+    var btn = null;
+    function refresh() { if (btn) btn.style.display = inFs() ? 'none' : 'block'; }
+    window.addEventListener('load', function () {
+      if (canFs && touch) {
+        btn = document.createElement('div');
+        btn.textContent = 'Tam ekran';
+        btn.setAttribute('style', 'position:fixed;right:6px;bottom:6px;z-index:9;padding:4px 9px;font:12px sans-serif;' +
+          'color:#f4c06a;background:rgba(20,10,22,.72);border:1px solid #6b4a3a;border-radius:12px;opacity:.78;cursor:pointer');
+        btn.addEventListener('click', function (e) { e.stopPropagation(); goFs(); });
+        btn.addEventListener('touchend', function (e) { e.stopPropagation(); e.preventDefault(); goFs(); }, { passive: false });
+        document.body.appendChild(btn);
+        refresh();
+      }
+      /* dikey tutulursa: yatay cevir uyarisi (oyun yataydir) */
+      var ov = document.createElement('div');
+      ov.setAttribute('style', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;display:none;align-items:center;' +
+        'justify-content:center;flex-direction:column;background:rgba(15,8,18,.92);color:#f4c06a;font:16px sans-serif;' +
+        'text-align:center;pointer-events:none');
+      ov.innerHTML = '<div style="font-size:54px;margin-bottom:10px">&#8635;</div>' +
+        '<div>Telefonu yatay çevir<br><span style="opacity:.75;font-size:13px">Rotate your phone to landscape</span></div>';
+      document.body.appendChild(ov);
+      function orient() { ov.style.display = (touch && window.innerHeight > window.innerWidth * 1.05) ? 'flex' : 'none'; }
+      window.addEventListener('resize', orient); window.addEventListener('orientationchange', orient); orient();
+    });
+    document.addEventListener('fullscreenchange', refresh); document.addEventListener('webkitfullscreenchange', refresh);
+    /* ilk dokunusta otomatik tam ekran (yalniz dokunmatik cihazlarda) */
+    if (canFs && touch) {
+      var once = function () { document.removeEventListener('touchend', once, true); if (!inFs()) goFs(); };
+      document.addEventListener('touchend', once, true);
+    }
+  })();
+
   /* "Geri bildirim" dugmesi (yalniz FEEDBACK ayarliysa) */
   if (CFG.FEEDBACK) {
     window.addEventListener('load', function () {
@@ -217,6 +266,7 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<link rel="manifest" href="index.manifest.json">
 
 	</head>
 	<body>
@@ -236,7 +286,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46793384,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46793352,"index.wasm":39509339},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
