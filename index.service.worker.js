@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797612727|5418056';
+const CACHE_VERSION = '1797780371|5108471';
 /** @type {string} */
 const CACHE_PREFIX = 'Mewtopia-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
